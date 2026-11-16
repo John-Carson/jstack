@@ -22,7 +22,7 @@ Map the work as a **design tree**: each decision branches into the decisions tha
 - A question that depends on another open question waits for a later round. After each round, recompute the frontier.
 - When an earlier answer conflicts with new evidence, say so and reopen that one decision.
 
-Done when the frontier is empty, nothing is silently assumed, and the person confirms the shared understanding.
+Done when the frontier is empty, nothing is silently assumed, and the person confirms a one-line scope: what changes and what stays. Never settle a product call alone and report it afterward.
 
 ## 3. Name
 

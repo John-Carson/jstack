@@ -30,6 +30,12 @@ end
 - Use a bang method only when a non-bang counterpart exists. A bang does not mean "destructive".
 - Use callbacks for side effects that always follow a model change (`after_create_commit :relay_later`).
 
+## Migrations and deploys
+
+- Generate migrations with `bin/rails generate migration`; never write the file by hand.
+- Drop a column or table in two deploys: first stop reading it (`ignored_columns`) and ship, then drop it once that release is live. Old code keeps running while the migration runs.
+- A rename of a column, attachment, or JSON key must migrate or read the old rows too. Code that reads a new key with `fetch` breaks every record saved before the change.
+
 ## Red flags
 
 - A service object for a simple create, update, or query.

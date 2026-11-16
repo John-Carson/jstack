@@ -1,18 +1,19 @@
 ---
 name: jstack-ship
-description: "Ship work after refine passes: branch, commits, PR body, CI, deploy, and the ticket update. Use for commit, push, open a PR, watch CI, deploy, or 'ship it'."
+description: "Ship work after refine passes: branch, commits, PR body, CI, merge, deploy, and the ticket update. Use for commit, push, open a PR, watch CI, merge, deploy, or 'ship it'."
 ---
 
 # Ship
 
 Take a change from "refine passed" to "merged, deployed, and the ticket updated". Each step that changes something outside this machine (a push, a PR, a deploy, a ticket edit) is outward-facing: do it only when the person asked for that step or for the whole ship.
 
-Load `jstack-craft` first. A repo's own convention (its `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, recent `git log`) overrides every format here.
+Load `jstack-craft` first. If `jstack-refine` has not run on this diff, run it before the first commit. A repo's own convention (its `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, recent `git log`) overrides every format here.
 
 ## 1. Branch
 
 - Name: `<user>/<ticket-id>-<slug>`, lowercase. `<user>` is the prefix the person's existing branches use (`git branch -a`), else `git config user.name` with spaces removed. Leave out `<ticket-id>` when there is no ticket; never invent one.
-- Never commit to the default branch. Branch first.
+- Never commit to the default branch unless the person asks for it. Branch first.
+- Ticket: when work on a ticket begins and it is not already **In Progress**, move it there.
 - Up to date: `git fetch`, then rebase on the default branch when it moved. Ask before a rebase that rewrites commits already pushed.
 - One change: `git log <base>..HEAD` and `git diff <base>...HEAD --stat` hold only this work. Move unrelated work to its own branch.
 
@@ -31,24 +32,32 @@ Load `jstack-craft` first. A repo's own convention (its `AGENTS.md`, `CLAUDE.md`
 - Body: what changed and why, how you verified it (commands and results), and what is not verified. Link the ticket.
 - Scan the title and body with the `jstack-taste` prose rules before you open it.
 - Push the branch, then open it with the forge CLI: `gh pr create` on GitHub, `glab mr create` on GitLab.
+- Before each later push, read the PR state (`gh pr view <n> --json state,mergedAt`). The person may have merged or closed it; if so, branch fresh from the default branch.
 
 ## 4. CI
 
-- When the harness watches CI for you, let it. Otherwise watch it once: `gh pr checks <n> --watch`, or `glab ci status --wait`.
+- When the harness watches CI for you, let it. Otherwise watch it once: `gh pr checks <n> --watch`, or `glab ci status --wait`. Never poll with `sleep` loops.
+- When the person says to merge or deploy now, do it; do not wait on CI first.
 - On a failure, read the failed job's log (`gh run view <id> --log-failed`, or `glab ci trace <job>`) and hand off to `jstack-diagnose`. Never re-run a failed job to make it pass.
 - When a check flags a smell, fix the code. Keep every rule as it is.
 
 ## 5. Deploy
 
 - Deploy only when the repo has a deploy path: a deploy config (for example Kamal's `config/deploy*.yml`) or a documented command.
-- A request to ship (`/jstack-ship`, "ship it") is the yes to deploy to production. Deploy without asking again.
+- A request to ship (`/jstack-ship`, "ship it") or to deploy is the yes to deploy to production. Deploy without asking again. Commit, push, or merge alone is not a request to deploy.
+- Before you deploy, confirm the default branch has the merge commit and production does not already run it. With nothing new, say so and skip the deploy.
+- Name every side effect of the deploy path before you run it: migrations, data scripts, app-store builds.
 - Use that path. For Kamal: `bin/kamal deploy` (add `-d <destination>` for a destination file).
-- Prove it is live: check the app's health URL for a 200 (for Kamal, the proxy host plus its `healthcheck.path`, `/up` by default), then load a page or call an endpoint that shows the change itself, and confirm the new behavior on production. Report the status code and what you saw.
+- Prove it is live: confirm production runs the merge commit, check the app's health URL for a 200 (for Kamal, the proxy host plus its `healthcheck.path`, `/up` by default), then load a page or call an endpoint that shows the change itself, and confirm the new behavior on production. Report the status code and what you saw.
 - When the deploy, the health check, or the live check fails, stop and report the output. Do not roll back unless the person asks.
 
 ## 6. Close the loop
 
-- Move the ticket and link the PR with your tracker tool. Use the state the work is in: the team's review state when the PR is open, its done or released state when it is merged.
+- Link the PR to the ticket with your tracker tool, and move the ticket only to one of three states:
+  - **In Progress**: work begins and the ticket is not already there (step 1).
+  - **Pending Release**: the PR is open and ready for review.
+  - **Done**: the PR is merged.
+- Never use any other state (In Review, Todo, Backlog, Canceled), even when one seems to fit. When the work matches none of the three, leave the state as it is and say so.
 - Never send a message for the person. When the loop needs one (a chat note, an email), write it and give it to the person to send.
 
 ## Report

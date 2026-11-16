@@ -50,6 +50,6 @@ A smoke test or one `assert`-based check is the minimum, never bloat. End with `
 
 1. State what the change does, including the part the diff does not spell out.
 2. Find the one fact it is safe because of (for example, "this call only drops cache entries that are already dead").
-3. Look where grep stops: the source and pinned version of libraries you call, when code runs (callbacks, teardown, background jobs), JSON an API returns, database columns, wire formats, feature flags, code in another language reading the same bytes.
+3. Check old data (rows, saved JSON, and files written before the change), every other reader of the changed data, and work in flight during the deploy (old code, running jobs, a killed process). Then look where grep stops: the source and pinned version of libraries you call, when code runs (callbacks, teardown, background jobs), JSON an API returns, database columns, wire formats, feature flags, code in another language reading the same bytes.
 4. Rate each risk by how likely and how costly it is, with `file:line`. List what you checked and cleared separately.
 5. Prove the one fact with a script or test that runs the real code, and paste the command and its output.

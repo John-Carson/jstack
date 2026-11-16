@@ -9,11 +9,11 @@ A generated screen or paragraph drifts to the average of everything the model ha
 
 ## UI
 
-1. **Read what is real.** Find the users, the one job of the screen, the stack, and the existing design system (tokens, components, fonts, icons). An existing system wins; extend it. If the request is vague, decide, and state your reading in one line.
+1. **Read what is real.** Find the users, the one job of the screen, the stack, and the existing design system (tokens, components, fonts, icons). An existing system wins; extend it. A reference the person gives (a mockup, another tool's chart) supplies content and layout, never its look; restyle it in the app's own system. If the request is vague, decide, and state your reading in one line.
 2. **Build with substance.** Apply the house rules below. Removing an ornament leaves space; fill it with scale, the full content, real data, or a field of flat color, never with another ornament.
 3. **Build every state.** Hover, focus, and pressed feedback; loading as a skeleton in the layout's shape; an empty state that says what to do next; inline errors in plain words; disabled; long text; zero, one, and many items.
 4. **Build it accessible.** Semantic HTML or the platform's native controls, a visible focus ring, a label on every input and icon button, alt text that describes, text contrast of 4.5:1 or more, 44px touch targets, a working keyboard path, and a reduced-motion fallback (`prefers-reduced-motion` on the web).
-5. **Look at it.** Take screenshots at 1440, 768, and 390 pixels wide with the browser tool you have, or on the target devices for a native app. Critique them with the rubric in [references/ui.md](references/ui.md), fix the top three problems, and look again, for up to three rounds. What a screenshot shows is real, whatever the code says.
+5. **Look at it.** Take screenshots at 1440, 768, and 390 pixels wide with the browser tool you have, or on the target devices for a native app. Critique them with the rubric in [references/ui.md](references/ui.md), fix the top three problems, and look again, for up to three rounds. What a screenshot shows is real, whatever the code says. After any later UI change, retake the screenshots before you show or ship them.
 
 Done when the screenshots at every size show no house-rule break, no overflow or clipped text, and every state from step 3.
 
@@ -40,5 +40,6 @@ Write clean as you draft; a cleanup pass misses what drafting put in.
 - Lead with the point. Use short declarative sentences, one idea each, in active voice.
 - Use concrete nouns, real numbers, and the mechanism instead of a feeling ("a column rename fails the build", not "types you can trust").
 - Each claim carries its source, or a label that says it is an inference or a guess.
+- Write the shortest version that carries the point. An email or chat note for someone else to send fits on one phone screen. When the person asks for text in the chat, put it in the reply, not in a file.
 
 Before you publish docs, a README, PR text, a commit message, or a report, scan it against [references/prose.md](references/prose.md) and fix every hit.

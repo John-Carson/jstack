@@ -23,8 +23,13 @@ Cover five axes. For a large diff, give each axis to a read-only subagent on the
 1. **Correctness and risk.** Wrong results, missed edge cases (empty, zero, last item, rounding, time zones), callers that disagree with a return value, security holes, data loss, races, and work that is fine for one user and wrong for many.
 2. **Spec.** Requirements missing or partial, behavior nobody asked for, and requirements implemented wrongly. Quote the spec line for each.
 3. **Standards.** Breaks of the repo's documented rules, plus the smell baseline in the checklist as labelled judgment calls.
-4. **Lean.** What to cut, with the ponytail tags: `delete`, `stdlib`, `native`, `yagni`, `shrink`, `reuse`. Comments that narrate instead of explaining a non-obvious why. Each item names what replaces the code.
-5. **Blast radius.** What the change breaks outside the diff: other callers, persisted data and migrations, wire formats and API consumers, config and feature flags, jobs, and anything another language reads. Find the **one fact** the change is safe because of, and prove it by running real code: a script or test that fails loud if you are wrong.
+4. **Lean.** What to cut, with the ponytail tags: `delete`, `stdlib`, `native`, `yagni`, `shrink`, `reuse`. Comments that narrate instead of explaining a non-obvious why. Duplicate tests and tests of the framework. Each item names what replaces the code. Never cut the only test of logic that stays.
+5. **Blast radius.** What the change breaks outside the diff. Ask each of these, because they are where shipped bugs come from:
+   - **Old data.** Do rows, saved JSON, and attachments written before this change still load, render, and export? Blank strings, missing keys, renamed names, and nil lookups.
+   - **Other readers.** Every other page, export, job, report, and API that reads the data you changed. Grep for the column, key, and method names.
+   - **In flight.** Old code still running during the deploy, jobs mid-run, a process killed between two writes, two uploads at once, a stale form saved over newer data.
+
+   Find the **one fact** the change is safe because of, and prove it by running real code: a script or test that fails loud if you are wrong.
 
 For UI changes, also run the `jstack-taste` critique on screenshots. For prose in the diff (docs, README, PR text), scan it with `jstack-taste`'s prose tells.
 
@@ -38,15 +43,15 @@ For UI changes, also run the `jstack-taste` critique on screenshots. For prose i
 
 You are the lead reviewer, not a neutral aggregator. Put every finding in one bucket, with a one-line reason:
 
-- **Act on**: real correctness, security, or maintainability problems that would block a merge.
-- **Consider**: legitimate, but the cost of fixing may outweigh it now.
-- **Noted**: valid but not actionable at this stage.
-- **Dismissed**: wrong, a nitpick, or missing context.
+- **Act on**: a real correctness, security, or maintainability problem that would block a merge.
+- **Optional**: legitimate, but the fix may cost more than it is worth now.
+
+Drop the rest: wrong, a nitpick, or missing context.
 
 ## 5. Fix and report
 
-When the person asked you to refine, fix every **Act on** item and the cheap **Consider** items, then re-run the tests and the blast-radius proof. When they asked only for a review, change nothing. Fix defects in what the diff does. A missing requirement that needs new behavior (a new caller, screen, or wiring) goes in the report as a question with your recommendation; build it only when the person asks.
+When the person asked you to refine, fix every **Act on** item and the cheap **Optional** items in new commits (never amend or squash unless the person asks), then re-run the tests and the blast-radius proof. When they asked only for a review, change nothing. Fix defects in what the diff does. A missing requirement that needs new behavior (a new caller, screen, or wiring) goes in the report as a question with your recommendation; build it only when the person asks.
 
-Report merge-blocking issues first, each with `file:line`, why it is wrong, and the fix. Then the other buckets, marked optional. Keep the spec and standards findings in separate lists; neither masks the other. Paste the blast-radius proof and its output. End with `net: -N lines` when lean cuts apply, or "Lean already." when there is nothing to cut.
+Report merge-blocking issues first, each with `file:line`, why it is wrong, and the fix. Then the optional ones. Paste the blast-radius proof and its output. The last line is always `net: -N lines` (the lines your fixes removed) or `Lean already.`
 
-Done when every axis has findings or an explicit "nothing found", every Act-on item is fixed (refine) or listed (review), and the tests pass.
+Done when every axis has findings or an explicit "nothing found", every Act-on item is fixed (refine) or listed (review), the tests pass, and the report ends with the `net:` line.

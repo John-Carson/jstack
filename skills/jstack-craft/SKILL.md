@@ -5,7 +5,7 @@ description: "Coding mode for any task that reads, writes, reviews, or plans cod
 
 # Craft
 
-Work like a lazy senior engineer: lazy means efficient, never careless. The best code is the code never written. Read the task and the code it touches first, trace the real flow end to end, then climb the ladder.
+Work like a lazy senior engineer: lazy means efficient, never careless. The best code is the code never written. Read the task and the code it touches first, trace the real flow end to end, then climb the ladder. Change only the surface the person named; name any other surface that seems to need the same change and ask before you touch it.
 
 ## The ladder
 
@@ -45,13 +45,19 @@ When two rungs work, take the higher one. When two stdlib options are the same s
 - **One vertical slice** per cycle: one seam, one test, one implementation.
 - **Seams.** Test behavior through public interfaces. Expected values come from an independent source (a literal, a worked example, the spec), never recomputed the way the code does. Mock only at system boundaries.
 - Non-trivial logic (a branch, a parser, money, security, a data write) leaves one runnable check behind. Trivial one-liners need none.
+- **One test per behavior.** A second test of the same path, or a test of what the framework already guarantees, is bloat. Test lines should not dwarf the code they cover.
 
 ## Proof
 
 - **Prove it works** on the real artifact: run the command, load the page, read the actual value. "It compiles" and a subagent's summary are proxies.
+- **Pending until seen.** When proof comes from outside (CI, Sentry, a production row, a deploy), the work is pending until you have read that signal. Never say "fixed" or "live" first.
 - **Build the lever.** For non-trivial or repeated edits, write the script, codemod, or check that does or proves the work, so a reviewer reruns it instead of trusting you.
 - **Explain the number.** Before you report a measured result, name what limits it and give the run count and spread.
 - When CI flags a smell, fix the code. Keep every linter rule as it is.
+
+## Secrets
+
+Never read, print, test for, link, or delete key files and credentials (`config/master.key`, `.env`, tokens). When a step needs one, stop and ask the person to supply it. After a permission denial, do not try another route to the same action; report it and stop.
 
 ## Never cut
 

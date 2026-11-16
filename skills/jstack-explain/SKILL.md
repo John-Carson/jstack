@@ -5,7 +5,7 @@ description: "Explain how or why code or a system works: walkthroughs, architect
 
 # Explain
 
-Build a true mental model in the person's head, at their pace. The goal is that they understand it, not that you change anything.
+Build a true mental model in the person's head, at their pace. The goal is that they understand it, not that you change anything: write no code, files, or memory unless asked.
 
 ## 1. Frame
 

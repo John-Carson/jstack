@@ -1,6 +1,6 @@
 ---
 name: jstack-diagnose
-description: "Diagnose broken, flaky, or slow behavior: build a red feedback loop before any theory, then fix the root cause. Use when something fails, throws, regresses, hangs, or is slow."
+description: "Diagnose broken, flaky, or slow behavior: build a red feedback loop before any theory, then fix the root cause. Use when something fails, throws, hangs, is slow, or is missing."
 ---
 
 # Diagnose
