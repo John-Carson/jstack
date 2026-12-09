@@ -36,25 +36,23 @@ Done when you can name **one command** you have already run that drives the real
 
 Run the loop and watch it go red with the failure the user described, not a nearby one. Then cut inputs, callers, config, data, and steps one at a time, re-running after each cut. Done when every remaining element is load-bearing: removing any one turns the loop green.
 
-## 3. Hypothesize
+## 3. Test the Likely Cause
 
-Write three to five ranked hypotheses before you test any. Each states its prediction: "If X is the cause, changing Y makes the bug disappear." A hypothesis without a prediction gets sharpened or dropped. Show the ranked list to the user, who may re-rank it at once, and continue with your ranking if they are away.
+If the reproduction and code point to a cause, state what you expect to observe if it is correct and test it directly. When several explanations fit the evidence, rank them and choose a probe that distinguishes them. Give each explanation a prediction you can disprove.
 
 When two fixes on one premise have failed, write that premise down and test it directly before the next fix.
 
-## 4. Instrument
-
-Each probe tests one prediction; change one variable at a time. Prefer a debugger or REPL, then targeted logs at the boundaries that separate hypotheses. Tag every debug log with a unique prefix such as `[DEBUG-a4f2]` so cleanup is one grep.
+Use the reproduction loop if it can test the prediction. Change one variable at a time. If you need more evidence, prefer a debugger or REPL, then targeted logs. Tag every debug log with a unique prefix such as `[DEBUG-a4f2]` so cleanup is one grep.
 
 For slowness, measure instead of logging: take a baseline with a timing harness, profiler, or query plan, then bisect. Report each number with its run count, spread, and what limits it.
 
-## 5. Fix at the root
+## 4. Fix at the root
 
 Ask whether the state that triggered the symptom is legitimate. If it is, the code that broke on it is the bug. If it is not, trace back to what produced it; a guard, retry, or clamp at the symptom hides the fault. When something fails only after a restart, suspect persisted state first: caches, lock files, config, serialized data. Find every place with the same fault and fix them all.
 
 Write the regression test before the fix, at a seam that exercises the real bug pattern. Watch it fail, apply the fix, watch it pass, then re-run the original un-minimized loop. If no correct seam exists, that is a finding; report it.
 
-## 6. Clean up
+## 5. Clean up
 
 Done when all of these hold:
 
@@ -62,5 +60,5 @@ Done when all of these hold:
 - The regression test passes, or the missing seam is reported.
 - `grep` finds no `[DEBUG-` prefix.
 - Throwaway harnesses are deleted.
-- The commit message states the hypothesis that proved correct.
+- If you make a commit, its message states the cause you proved.
 - If the deciding fact took a deep dig, you proposed the cheap, always-on signal (a log line, a metric, a check) that would have shown it at once.

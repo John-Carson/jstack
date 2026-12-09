@@ -1,11 +1,11 @@
 ---
 name: jstack-design
-description: "Design before you build: grill open decisions, name the domain, sketch two interfaces. Use for new features, changes across module boundaries, architecture choices, or 'grill me'."
+description: "Design before you build: settle open decisions, name the domain, and sketch the interface. Compare alternatives when there is a real trade-off. Use for new features, changes across module boundaries, architecture choices, or 'grill me'."
 ---
 
 # Design
 
-Settle the decisions and the shape before code exists, while changing them is still cheap. The code that follows implements the agreed sketch.
+Settle open decisions and define the interface before you build. Use the request and the settled decisions to guide the sketch.
 
 ## 1. Ground
 
@@ -13,16 +13,13 @@ Trace every system the change touches, the way the `jstack-explain` skill does: 
 
 Done when you can draw how the affected flow works today, with `file:line` anchors.
 
-## 2. Grill
+## 2. Settle Open Decisions
 
-Map the work as a **design tree**: each decision branches into the decisions that hang off it. The **frontier** is every decision whose prerequisites are already settled.
-
-- Ask the whole frontier in one round with your harness's question tool, one question per decision, at least two concrete options, your recommended option first and marked `(Recommended)`.
-- **Facts are yours, decisions are theirs.** Look up anything the code, the tools, or the docs can answer, with a subagent when it takes digging. Ask the person only for preferences, priorities, and product calls.
-- A question that depends on another open question waits for a later round. After each round, recompute the frontier.
+- Look up facts the code, tools, or docs can answer. Choose routine implementation details that fit the settled scope.
+- Ask about unresolved preferences, priorities, or product decisions that affect the result. Use one question per decision in your harness's question tool. In each round, group the decisions whose prerequisites are settled. For each genuine choice, give concrete options and put the recommended option first, marked `(Recommended)`.
 - When an earlier answer conflicts with new evidence, say so and reopen that one decision.
 
-Done when the frontier is empty, nothing is silently assumed, and the person confirms a one-line scope: what changes and what stays. Never settle a product call alone and report it afterward.
+If the scope is settled, proceed without asking for confirmation. State assumptions that affect the result. Wait for the person's decision when a product choice is open or explicit approval is required.
 
 ## 3. Name
 
@@ -34,16 +31,16 @@ Hold the domain language to one word per concept.
 - Record each resolved term in `CONTEXT.md` the moment it settles, using [references/context-format.md](references/context-format.md). The file is a glossary only, free of implementation detail.
 - Offer an ADR only when a decision is hard to reverse, surprising without context, and the result of a real trade-off, using [references/adr-format.md](references/adr-format.md).
 
-## 4. Sketch twice
+## 4. Sketch the Interface
 
-Write the caller's code first, then derive the types and signatures from it, with stub bodies and pseudocode. Produce at least two **structurally different** candidates: whole-shape alternatives, not variations inside one shape. For a novel interaction or architecture with no precedent in the codebase, make three.
+Write a caller example first, then derive the types and signatures from it. Use stubs or pseudocode as needed. One sketch is enough when the constraints point to one interface. If viable interfaces involve a real trade-off, sketch the structurally different options and compare their consequences.
 
-Screen each candidate against the red flags in [references/interfaces.md](references/interfaces.md): shallow module, information leakage, temporal decomposition, pass-through method. Then compare on **depth** (behavior hidden behind a small interface), **locality** (change concentrates in one place), and **seam** placement (where tests and adapters attach). Pick the deeper interface, or graft the strongest part of the loser into it, and state why in two or three sentences.
+Check each sketch against the red flags in [references/interfaces.md]: shallow module, information leakage, temporal decomposition, pass-through method. Assess **depth** (behavior hidden behind a small interface), **locality** (change concentrates in one place), and **seam** placement (where tests and adapters attach). Choose the interface that fits the constraints and state why.
 
 Done when one sketch is chosen, its usage example compiles in your head, and its reasons are written down.
 
 ## 5. Build against the sketch
 
-Load `jstack-craft`, then fill in the stubs. The sketch is the contract. A deviation (a parameter the sketch did not foresee, a caller that must know internal rules) is a signal: decide whether the sketch, the requirement, or the implementation is wrong, and say which.
+Load `jstack-craft`, then implement the sketch. The sketch is the contract. A deviation (a parameter the sketch did not foresee, a caller that must know internal rules) is a signal: decide whether the sketch, the requirement, or the implementation is wrong, and say which.
 
 **Scrap** the sketch when the same workaround keeps appearing, unrelated edge cases each need a special branch, or types need escape hatches to compile. Re-ground on what you built, redesign as if the new constraints had been there from day one, make the new sketch smaller than the old one, and return to step 4.
