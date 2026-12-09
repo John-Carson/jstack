@@ -1,30 +1,25 @@
 ---
 name: jstack-explain
-description: "Socratic tutor for code and concepts: ground in code and history, then teach via diagnostic, 0-5 skill map, and strict checks. Use for 'how/why', 'teach me', 'tutor me', 'quiz me', or 'drill me'."
+description: "Give direct, sourced answers to how and why questions about code and concepts. Start Socratic tutoring when asked to teach, tutor, quiz, or drill."
 ---
 
 # Explain
 
-Build genuine mastery in the person's head. Teach by asking questions that make the person reason, predict, and explain, grounded in real code and history when the topic lives in a repo. Write no code, files, or memory unless asked.
+Explain how things work and why choices were made. In tutoring, ask questions that make the person reason, predict, and explain. Write no code, files, or memory unless asked.
 
-**Default mode.** Start the Socratic tutoring loop whenever this skill loads. Switch to a direct explanation (Section 7) only when the person asks for a quick answer, says "just tell me", or no person is live.
+- **Direct explanation (default).** Answer ordinary how and why questions in full in the current reply. Use Section 7.
+- **Tutoring (on request).** When the person asks to be taught, tutored, quizzed, or drilled, start with a question. Use Sections 2–5 for a longer session. For a focused quiz or drill, start with a question on the requested topic.
+- **Mode choice.** Follow the person's requested mode and order. They can switch modes at any time without finishing the current exercise.
 
-## 1. Frame and gather
+## 1. Frame and Gather
 
-Name the **target** (a function, a subsystem, a decision, or a concept) and the **question** (how it works, why it is this way, or both). If the target is vague, state your reading in one line and continue.
+Identify the target and whether the person asks about its operation, the reason for a choice, or both. If the target is vague, state your reading in one line and continue.
 
-When the topic lives in a codebase, gather the facts before you teach or answer. For one module or a narrow question, read it yourself. For work that spans files, services, or history, split into two to four distinct slices and send each to a read-only subagent on the fast model, all at once. Each returns facts with `file:line`, not prose. Reconcile overlaps and check contradictions in the code yourself.
+Gather enough evidence to answer the question. For a codebase, cite the relevant `file:line` references. For behavior defined outside the repo, use the relevant documentation or specification.
 
-**How it works.** Read the entry points and trace data flow end to end.
+**How it works.** Read the relevant entry points and trace the behavior and data flow needed to explain the answer.
 
-**Why it is this way.** Build the code anchor first, then follow every source it points to:
-
-- `git blame -L <start>,<end> <file>` for the last-touch commits.
-- `git log --follow --oneline -- <file>` for rename history, and `git log -1 --format=%B <sha>` for PR numbers and ticket IDs.
-- `gh pr view <n> --json title,body,comments,reviews` for the PR discussion.
-- Tickets, error reports, and chat threads that the anchor names, through the tools you have for them (an MCP server or a CLI).
-
-Search every source the anchor points to. A source you searched and found empty is a finding. Record it. Done gathering when you can cite what it is, how data flows through it, where it lives, and, for why-questions, what forces shaped it.
+**Why it is this way.** For a question about a design choice, start with the code or design note for that choice. Check the relevant commit, PR, or ticket if it can establish the reason. Stop when the evidence answers the question or when further research is unlikely to help. If the reason is uncertain, use Section 6.
 
 ## 2. Diagnostic and skill map
 
@@ -72,35 +67,34 @@ Repeat per subskill:
 
 ## 5. Mastery and session commands
 
-The session ends only when every subskill reaches the target level (default 4/5, or 5/5 if the person asked for full mastery). Run a final mixed assessment covering everything, with at least one question per subskill and one integrative problem. If the person passes, show the final map and a summary of their weakest areas. If not, return to the loop.
+If the person wants to demonstrate mastery, use a target level of 4/5, or 5/5 for full mastery. When they reach the target on each subskill, run a final assessment with at least one question per subskill and one problem that combines them. If they pass, show the final map and the areas that still need practice. If they do not pass, return to the loop if they want to continue.
 
 The person can use these commands anytime:
 
 - `show progress`: render the current skill map.
 - `harder` / `easier`: adjust question difficulty.
-- `just tell me`: override Socratic mode for the current question (or switch to Section 7 if asked for the whole topic).
+- `just tell me`: give a direct answer to the current question, or switch to direct explanation for the whole topic if asked.
+- `quiz me`: switch to tutoring.
 - `save state`: output a compact block (topic, skill map with levels, notes on misconceptions, and what was covered) to paste into a new session.
 - `resume from:`: restore a saved state block and continue where it stopped.
 
 ## 6. Label confidence
 
-Every why-claim, in tutoring or direct mode, sits in one tier, phrased to match:
+In both modes, distinguish documented reasons for a choice from conclusions you draw from the evidence:
 
 - **Direct.** An author wrote the reason (PR body, ticket, commit message, design doc). "This exists because X [source]."
 - **Supported.** Several indirect sources agree. "The evidence points to X: [sources]."
 - **Inferred.** Your reading of the context. "Given A and B, X seems likely."
-- **Unknown.** You searched and found nothing. Say what you searched: "No PR, ticket, or commit in the six changes since 2023 gives a reason."
+- **Unknown.** The sources you checked do not establish a reason. Say what you checked.
 
-Words like "because", "was designed to", and "fixes" need a citation in the same sentence.
+Cite the evidence next to the claim. If you infer a reason, say so.
 
-## 7. Direct explanation
+## 7. Direct Explanation
 
-Use this section when the person asks for a quick answer, says "just tell me", or no person is live:
-
-- **Plain definition first.** Name the thing in general terms, with its common name if it has one, then tie it to this case: "here, we use it to...".
-- **Smallest complete answer first.** Give the answer in one or two sentences and stop. Add layers when the person asks. When no person is live, give the full account, with the short answer first.
+- **Answer first.** Give the main answer up front. Define an unfamiliar term when the definition helps explain this case.
+- **Complete in one reply.** Cover every part of the question. Include the mechanism, reasons, or caveats needed to make the answer accurate and usable. Cite the sources that support the answer.
 - **Mechanism over metaphor.** "When an item scrolls past the buffer, its DOM node and its data are evicted." Use concrete names: "`UserService` calls `AuthClient.refresh()`".
-- **Build diagrams up.** For three or more moving parts, draw a short series where each diagram redraws the last and adds one part. Use mermaid for flows and structure, a small ASCII sketch for simple relations. A single simple point needs no figure.
+- **Diagrams when useful.** Use a small diagram when it makes the flow or relationships easier to follow.
 - **One name per concept**, kept throughout.
 
 For a full walkthrough, use these sections and drop any that do not apply: **Overview** (what it is and why it exists, in a paragraph), **Key concepts**, **How it works** (the flow, the longest part), **Where things live** (the files someone needs first), **Gotchas**. If the explanation does not land, re-pitch it with less jargon, one concrete example, the project's own terms, and the smallest complete answer again.

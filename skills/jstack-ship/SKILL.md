@@ -1,13 +1,13 @@
 ---
 name: jstack-ship
-description: "Ship work after refine passes: branch, commits, PR body, CI, merge, deploy, and the ticket update. Use for commit, push, open a PR, watch CI, merge, deploy, or 'ship it'."
+description: "Ship verified work: branch, commits, PR body, CI, merge, deploy, and the ticket update. Use for commit, push, open a PR, watch CI, merge, deploy, or 'ship it'."
 ---
 
 # Ship
 
-Take a change from "refine passed" to "merged, deployed, and the ticket updated". Each step that changes something outside this machine (a push, a PR, a deploy, a ticket edit) is outward-facing: do it only when the person asked for that step or for the whole ship.
+Carry out the requested delivery steps. Each step that changes something outside this machine (a push, a PR, a deploy, a ticket edit) is outward-facing: do it only when the person asked for that step or for the whole ship.
 
-Load `jstack-craft` first. If `jstack-refine` has not run on this diff, run it before the first commit. A repo's own convention (its `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, recent `git log`) overrides every format here.
+Load `jstack-craft` first. Before committing, inspect the final diff and confirm the relevant tests and checks pass. Reuse results that still apply to that diff. Follow `jstack-refine` when the person asks for it or a named risk needs independent review. A repo's own convention (its `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, recent `git log`) overrides every format here.
 
 ## 1. Branch
 

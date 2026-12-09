@@ -1,6 +1,6 @@
 # Review checklist
 
-Paste the matching section into each axis subagent's prompt, with the diff command, the commit list, and the intent paragraph. Every brief ends: "Give each finding a concrete failing case and a `file:line`. Under 400 words."
+Use the sections that fit the diff. When a risk needs independent review, give the reviewer the relevant checks, the diff command, the intent, and the risk to check. Ask for a concrete failing case and a `file:line` for each finding.
 
 Adapted from Matt Pocock's `code-review` (MIT), DietrichGebert's `ponytail-review` and `ponytail-audit` (MIT), and pstack's `interrogate` and `blast-radius` (Lauren Tan, MIT).
 

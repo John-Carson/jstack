@@ -50,6 +50,7 @@ When two rungs work, take the higher one. When two stdlib options are the same s
 ## Proof
 
 - **Prove it works** on the real artifact: run the command, load the page, read the actual value. "It compiles" and a subagent's summary are proxies.
+- Inspect the final diff and run the relevant tests and checks. Reuse results when later edits do not affect what they verify. Repeat checks that later edits can affect.
 - **Pending until seen.** When proof comes from outside (CI, Sentry, a production row, a deploy), the work is pending until you have read that signal. Never say "fixed" or "live" first.
 - **Build the lever.** For non-trivial or repeated edits, write the script, codemod, or check that does or proves the work, so a reviewer reruns it instead of trusting you.
 - **Explain the number.** Before you report a measured result, name what limits it and give the run count and spread.
@@ -79,5 +80,5 @@ When the task is one of these, load the mode skill and follow it:
 - `jstack-explain`: how or why something works.
 - `jstack-design`: a decision, a new feature, or a change across a module boundary, before you build.
 - `jstack-diagnose`: something broken, flaky, or slow.
-- `jstack-refine`: review or simplify before you call work done.
-- `jstack-ship`: branch, commits, PR, CI, deploy, and the ticket update after refine passes.
+- `jstack-refine`: an explicit request to review or simplify, or a material risk that needs independent review, such as an authorization change, an irreversible data write, or a mixed-version deploy.
+- `jstack-ship`: a request to commit, push, open a PR, watch CI, merge, deploy, or ship the change.

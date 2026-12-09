@@ -6,10 +6,10 @@ Seven skills that make a coding agent work like a careful senior engineer. Each 
 | --- | --- | --- |
 | `jstack-craft` | Any coding task | Reuse before writing, take the smallest change that solves the real problem, fix root causes, write the failing test first, and prove the result on the real artifact. Includes Vanilla Rails defaults for Rails projects. |
 | `jstack-taste` | UI or prose that a person sees | Replace generated defaults with decisions, build every state, check accessibility, critique real screenshots, and remove the tells of machine-written prose. |
-| `jstack-explain` | "How does X work?", "Why is Y like this?", or "Teach me X" | Trace code and git history first, then teach via Socratic diagnostic, 0-5 skill map, probing questions, and mastery checks (or answer directly on request). |
-| `jstack-design` | A new feature or a change across modules | Ask about each open decision with a recommendation, settle the domain terms, and sketch two different interfaces before any code exists. |
-| `jstack-diagnose` | A bug, a flaky test, or slow code | Build a command that fails on the exact bug before any theory, minimize it, rank hypotheses, and fix at the root with a regression test. |
-| `jstack-refine` | Before you call work done | Review the diff for correctness, spec gaps, standards, bloat, and blast radius. Prove the one fact the change is safe because of, then fix. |
+| `jstack-explain` | "How does X work?", "Why is Y like this?", or "Teach me X" | Answer how and why questions directly with sources. Use questions and practice when the person asks for tutoring. |
+| `jstack-design` | A new feature or a change across modules | Use the existing interface when it fits. Compare designs when the choice affects the result. |
+| `jstack-diagnose` | A bug, a flaky test, or slow code | Reproduce the failure and test the explanation that the evidence supports. Compare causes when the evidence does not distinguish them. |
+| `jstack-refine` | A requested review or a change with a specific risk | Check the final diff against the requested behavior. Focus deeper review on the risk and reuse checks that still apply. |
 | `jstack-ship` | Commit, PR, deploy | Branch, commit, open the PR, watch CI, deploy to production, prove the change is live, and update the ticket. |
 
 ## Install
@@ -53,12 +53,12 @@ Agents choose skills from each skill's description. `jstack-craft` works best wh
 
 ```markdown
 Load the `jstack-craft` skill for every coding task. Load the `jstack-taste` skill before you build UI or write prose for people.
-Load a mode skill when the task is one: `jstack-explain` how or why something works or to teach a topic, `jstack-design` before you build, `jstack-diagnose` broken or slow behavior, `jstack-refine` before you call work done, `jstack-ship` to commit, open the PR, deploy, and update the ticket.
+Use `jstack-explain` for explanations or teaching, `jstack-design` for design decisions, `jstack-diagnose` for broken or slow behavior, and `jstack-ship` for delivery. Use `jstack-refine` for a requested review or a change with a specific risk that needs a deeper review.
 ```
 
 ## How they fit together
 
-`jstack-craft` is the base. The four modes (`explain`, `design`, `diagnose`, `refine`) each load it before they edit code. A typical change runs `design`, then `craft`, then `refine`, then `ship`. `taste` joins whenever the work has a screen or text that a person reads.
+`jstack-craft` is the base. Use the modes that fit the task. For a routine change, inspect the final diff and run the relevant checks. Use `taste` when the work includes a screen or text that a person reads.
 
 Your repo's own rules win. Each skill reads `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the linter config, and recent `git log`, and follows them where they differ from the skill.
 
