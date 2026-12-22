@@ -32,16 +32,21 @@ Load `jstack-craft` first. Before committing, inspect the final diff and confirm
 - Body: what changed and why, how you verified it (commands and results), and what is not verified. Link the ticket.
 - Scan the title and body with the `jstack-taste` prose rules before you open it.
 - Push the branch, then open it with the forge CLI: `gh pr create` on GitHub, `glab mr create` on GitLab.
+- Screenshots go up with the PR: `gh pr create --attach './wallet.png#wallet: before and after'` (also on `gh pr edit` and `gh pr comment`, gh 2.99 or newer). To place one, write `![alt](./wallet.png)` in the body file, and `gh` puts the uploaded link there. Never make a branch to hold images: its links die when the branch goes.
 - Before each later push, read the PR state (`gh pr view <n> --json state,mergedAt`). The person may have merged or closed it; if so, branch fresh from the default branch.
 
-## 4. CI
+## 4. Review before merge
+
+When the diff touches money, sign-in or permissions, or a migration that changes or deletes data, run the harness's code review on it before the merge (`/code-review high` in Claude Code, else `jstack-refine`). Fix each confirmed bug, and name the review and its result in the PR body. Other changes need no separate review.
+
+## 5. CI
 
 - When the harness watches CI for you, let it. Otherwise watch it once: `gh pr checks <n> --watch`, or `glab ci status --wait`. Never poll with `sleep` loops.
 - When the person says to merge or deploy now, do it; do not wait on CI first.
 - On a failure, read the failed job's log (`gh run view <id> --log-failed`, or `glab ci trace <job>`) and hand off to `jstack-diagnose`. Never re-run a failed job to make it pass.
 - When a check flags a smell, fix the code. Keep every rule as it is.
 
-## 5. Deploy
+## 6. Deploy
 
 - Deploy only when the repo has a deploy path: a deploy config (for example Kamal's `config/deploy*.yml`) or a documented command.
 - A request to ship (`/jstack-ship`, "ship it") or to deploy is the yes to deploy to production. Deploy without asking again. Commit, push, or merge alone is not a request to deploy.
@@ -51,7 +56,7 @@ Load `jstack-craft` first. Before committing, inspect the final diff and confirm
 - Prove it is live: confirm production runs the merge commit, check the app's health URL for a 200 (for Kamal, the proxy host plus its `healthcheck.path`, `/up` by default), then load a page or call an endpoint that shows the change itself, and confirm the new behavior on production. Report the status code and what you saw.
 - When the deploy, the health check, or the live check fails, stop and report the output. Do not roll back unless the person asks.
 
-## 6. Close the loop
+## 7. Close the loop
 
 - Link the PR to the ticket with your tracker tool, and move the ticket only to one of three states:
   - **In Progress**: work begins and the ticket is not already there (step 1).
